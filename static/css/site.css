@@ -152,6 +152,7 @@ details.more > *:not(summary){margin-top:16px}
 .player video{width:100%;aspect-ratio:16/9;background:#000}
 ol.chap{list-style:none;padding:0;border-left:1px solid var(--line-2);max-height:min(560px,60vw);overflow:auto}
 ol.chap button{display:grid;grid-template-columns:44px 1fr;gap:10px;width:100%;text-align:left;padding:6px 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;line-height:1.35;cursor:pointer;border-left:2px solid transparent;margin-left:-1px}
+ol.chap button{padding-block:11px;font-size:15.5px}
 ol.chap button:hover{color:var(--ink)}
 ol.chap button .t{font:500 13px/1.35 var(--f-mono);color:var(--dim);font-variant-numeric:tabular-nums}
 ol.chap button[aria-current="true"]{color:var(--ink);border-left-color:var(--acc);background:linear-gradient(90deg,rgba(95,216,204,.09),transparent)}
