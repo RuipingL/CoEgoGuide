@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoEgoGuide · Handler-aware navigation for robot guide dogs</title>
+<meta name="description" content="CoEgoGuide pairs the egocentric views of a robotic guide dog and its handler: 178 trajectories, 9.79 h and 20.7 km of synchronized recordings, with the CoEgoNav and CoEgoQA benchmarks.">
+<meta name="theme-color" content="#06090e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CoEgoGuide: Learning Handler-Aware Navigation for Robot Guide Dogs from Paired Robot and Human Egocentric Views">
+<meta property="og:description" content="Paired robot and handler egocentric views for robotic guide dogs: 9.79 h of synchronized recordings, a point-navigation benchmark and a 2,041-question reasoning benchmark.">
+<meta property="og:url" content="https://ruipingl.github.io/CoEgoGuide/">
+<meta property="og:image" content="https://ruipingl.github.io/CoEgoGuide/static/img/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306090e'/%3E%3Ccircle cx='12' cy='19' r='5' fill='%23f08c32'/%3E%3Ccircle cx='21' cy='11' r='5' fill='%235aa2ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="static/css/site.css?v=16">
+<link rel="preload" href="static/data/hero.json" as="fetch" crossorigin>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="static/js/hero.js?v=17"></script>
+<script defer src="static/js/page.js?v=4"></script>
+<script type="module" src="static/js/scenes.js?v=14"></script>
+</head>
+<body>
+<a class="skip" href="#video">Skip to the video</a>
+
+<!-- ============================================================ HERO -->
+<header class="hero" id="top">
+  <div class="stage" id="stage" role="img" aria-label="Interactive 3-D view of one recorded walk across a street to a bus stop: a coloured LiDAR map with the Dog camera path in orange and the Human camera path in blue, walking together. Drag to look around.">
+    <p class="loading" id="loading">Loading the recorded walk…</p>
+  </div>
+  <div class="scrim"></div>
+  <span class="tag3d dog" id="tagDog" hidden>Dog camera</span>
+  <span class="tag3d hum" id="tagHum" hidden>Human camera</span>
+
+  <nav class="hero-nav" aria-label="Site">
+    <a class="brand" href="#top"><i></i>CoEgoGuide</a>
+  </nav>
+
+  <div class="hero-text">
+    <h1>CoEgoGuide</h1>
+    <p class="sub">Learning <em>handler-aware</em> navigation for robot guide dogs from paired robot and human egocentric views</p>
+    <p class="by">
+      <b>Ruiping Liu</b><sup>1*†</sup>, <b>Wenjun Zhan</b><sup>1*</sup>, Moyang Li<sup>2</sup>, Peter Seungjune Lee<sup>1</sup>, Silas Gramlich<sup>1</sup>, Qian Yin<sup>1</sup>, Shaofang Quan<sup>1</sup>, Shiyao Li<sup>3</sup>, Junwei Zheng<sup>1</sup>, Jieneng Chen<sup>4</sup>, Kunyu Peng<sup>1</sup>, Katja Mombaur<sup>1</sup>, Daniel Barath<sup>2</sup>, Rainer Stiefelhagen<sup>1</sup>
+      <span class="note">* Equal contribution · † Corresponding author</span>
+    </p>
+    <p class="aff">
+      <span><sup>1</sup>Karlsruhe Institute of Technology</span>
+      <span><sup>2</sup>ETH Zurich</span>
+      <span><sup>3</sup>École Nationale des Ponts et Chaussées</span>
+      <span><sup>4</sup>Stanford University</span>
+    </p>
+    <div class="logos">
+      <img src="static/img/logos/kit.svg" alt="Karlsruhe Institute of Technology" class="l-kit">
+      <img src="static/img/logos/eth.svg" alt="ETH Zurich" class="l-eth">
+      <img src="static/img/logos/enpc.png" alt="École Nationale des Ponts et Chaussées" class="l-enpc">
+      <img src="static/img/logos/stanford.svg" alt="Stanford University" class="l-stan">
+    </div>
+    <div class="cta">
+      <a class="btn pri" href="#video"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.6 8z"/></svg>Watch the video <span class="t">3:25</span></a>
+      <a class="btn" href="https://arxiv.org/abs/2603.20121" target="_blank" rel="noopener">Paper <span class="t">arXiv</span></a>
+      <a class="btn" href="#dataset">Dataset</a>
+      <a class="btn" href="#benchmarks">Benchmarks</a>
+      <a class="btn" href="#cite">BibTeX</a>
+    </div>
+    <div class="res"><span>Coming soon</span>
+      <span class="btn soon" title="Data will be released upon acceptance">Data</span>
+      <span class="btn soon" title="Code will be released upon acceptance">Code</span>
+    </div>
+  </div>
+
+  <aside class="qcard" aria-label="Where the Human camera is, relative to the Dog camera">
+    <div class="lab"><span>Human camera offset</span><span class="num" id="qT">0:00 / 1:00</span></div>
+    <div class="row">
+      <svg id="qSvg" viewBox="-59 -59 118 118" aria-hidden="true">
+        <circle r="20" fill="none" stroke="#29323f" stroke-dasharray="2 3"/>
+        <circle r="40" fill="none" stroke="#29323f" stroke-dasharray="2 3"/>
+        <text x="3" y="-41.5" font-size="7" fill="#687386">1 m</text>
+        <polyline id="qTrail" fill="none" stroke="#5aa2ff" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M0 0 L-15 -26 L15 -26 Z" fill="#f08c32" fill-opacity=".14"/>
+        <path d="M0 -8 L5.5 5 L0 2.4 L-5.5 5 Z" fill="#f08c32"/>
+        <g id="qHum"><path id="qHumFov" d="M0 0 L-12 -22 L12 -22 Z" fill="#5aa2ff" fill-opacity=".16"/><circle r="4.2" fill="#5aa2ff" stroke="#0b1017" stroke-width="1.5"/></g>
+      </svg>
+      <dl>
+        <dt>behind</dt><dd id="qB">0.67 m</dd>
+        <dt>right</dt><dd id="qR">0.27 m</dd>
+        <dt>higher</dt><dd id="qU">0.96 m</dd>
+      </dl>
+    </div>
+    <div class="prog"><button type="button" id="heroPlay" aria-label="Pause the walk"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/><path class="i-play" d="M4 2.2v11.6L13.6 8z"/></svg></button><div class="bar"><i id="qBar"></i></div></div>
+    <p class="foot">One recorded walk to a bus stop · 60 s · 37.5 m. Drag to look around.</p>
+    <div class="key"><span><i style="background:var(--dog)"></i>Dog camera</span><span><i style="background:var(--hum)"></i>Human camera</span></div>
+  </aside>
+</header>
+
+<!-- ============================================================ VIEW ASYMMETRY -->
+<section class="band asym" id="asymmetry">
+  <div class="in">
+    <div class="asym-grid">
+      <div class="asym-text">
+        <span class="eyebrow">View asymmetry</span>
+        <h2>Not an obstacle for the dog, but a hazard for the human</h2>
+        <p>The robot’s cameras sit 30–50 cm above the ground. A low branch or a queue tape passes above them, but hits the handler’s head or chest. Only the handler’s view sees it.</p>
+        <p class="src">Figure from <a href="https://arxiv.org/abs/2603.20121">Co-Ego</a> (Liu et al., 2026), after Hwang et al. (CHI 2024).</p>
+      </div>
+      <figure>
+        <img src="static/img/asym_branch.jpg" width="720" height="1089" loading="lazy" alt="A blindfolded handler walks behind a guide dog on a park path; a low branch crosses at the handler's face, well above the dog.">
+        <figcaption><b>Branch at head height</b>The dog walks under it.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/img/asym_queue.jpg" width="720" height="1080" loading="lazy" alt="A handler with a guide dog at a bank queue; the queue tape is at the handler's waist, above the dog's head.">
+        <figcaption><b>Queue tape at waist height</b>The dog fits underneath.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ STATS -->
+<section class="stats" aria-label="The dataset in numbers">
+  <div class="stat"><div class="v acc num">9.79<small>h</small></div><p class="k">of paired robot and handler recordings</p></div>
+  <div class="stat"><div class="v num">178</div><p class="k">trajectories</p></div>
+  <div class="stat"><div class="v num">20.7<small>km</small></div><p class="k">walked with the robot</p></div>
+  <div class="stat"><div class="v num">3</div><p class="k">European cities</p></div>
+</section>
+
+<main>
+<!-- ============================================================ VIDEO -->
+<section class="band" id="video">
+  <div class="in">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Overview video · 3:25</span>
+        <h2>The dataset and both benchmarks</h2>
+      </div>
+    </div>
+    <div class="vid">
+      <div class="player">
+        <video id="ovVideo" controls preload="metadata" playsinline poster="static/video/overview_poster.jpg">
+          <source src="static/video/coegoguide_overview.mp4" type="video/mp4">
+        </video>
+      </div>
+      <ol class="chap" id="chapters" aria-label="Chapters">
+        <li><button type="button" data-t="0"><span class="t">0:00</span>Title</button></li>
+        <li><button type="button" data-t="4"><span class="t">0:04</span>Walking as a guide-dog team</button></li>
+        <li><button type="button" data-t="22"><span class="t">0:22</span>Two devices, synchronized streams</button></li>
+        <li><button type="button" data-t="36"><span class="t">0:36</span>Steering from the handle</button></li>
+        <li><button type="button" data-t="48"><span class="t">0:48</span>One journey, two perspectives</button></li>
+        <li><button type="button" data-t="56"><span class="t">0:56</span>One scene, multiple signals</button></li>
+        <li><button type="button" data-t="65"><span class="t">1:05</span>Two trajectories, one shared space</button></li>
+        <li><button type="button" data-t="99"><span class="t">1:39</span>Different scenarios</button></li>
+        <li><button type="button" data-t="111"><span class="t">1:51</span>Changing conditions</button></li>
+        <li><button type="button" data-t="124"><span class="t">2:04</span>Recorded at scale</button></li>
+        <li><button type="button" data-t="130"><span class="t">2:10</span>Two benchmarks</button></li>
+        <li><button type="button" data-t="136"><span class="t">2:16</span>CoEgoNav: the task</button></li>
+        <li><button type="button" data-t="145"><span class="t">2:25</span>CoEgoNav: results</button></li>
+        <li><button type="button" data-t="153"><span class="t">2:33</span>CoEgoQA: ten tasks</button></li>
+        <li><button type="button" data-t="193"><span class="t">3:13</span>CoEgoQA: results</button></li>
+        <li><button type="button" data-t="200"><span class="t">3:20</span>End</button></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ OVERVIEW -->
+<section class="band" id="overview">
+  <div class="in">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Why the handler’s view</span>
+        <h2>A guide dog keeps two people safe: itself and its handler</h2>
+      </div>
+      <p>A phone on the handler’s chest sees what the low robot camera misses. CoEgoGuide records both views on every walk and builds two benchmarks on them.</p>
+    </div>
+    <figure class="ovfig">
+      <div class="plate"><div class="pinbox">
+        <img src="static/img/teaser.jpg" width="2048" height="1178" loading="lazy" alt="Overview figure: a handler walking with the robot guide dog, the two camera paths through a 3-D map of the street, a sketch of the navigation task and an example question that the Dog view alone cannot answer.">
+        <span class="pin p1" style="left:20.3%;top:55.6%" aria-hidden="true">1</span>
+        <span class="pin p2" style="left:44%;top:62.4%" aria-hidden="true">2</span>
+        <span class="pin p3" style="left:49%;top:7.3%" aria-hidden="true">3</span>
+        <span class="pin p4" style="left:50.8%;top:60.1%" aria-hidden="true">4</span>
+      </div></div>
+    </figure>
+    <ol class="ov-keys">
+      <li class="k1"><span class="n">1</span><div><h3>Two views, one walk</h3><p>A phone on the handler’s chest (blue) and the robot’s camera (orange) record the same walk, synchronized.</p></div></li>
+      <li class="k2"><span class="n">2</span><div><h3>Two paths, one map</h3><p>Both camera trajectories are aligned in one metric frame, over a 3-D map of the route.</p></div></li>
+      <li class="k3"><span class="n">3</span><div><h3>CoEgoNav</h3><p>Low level: predict the robot’s next five waypoints toward a goal, with or without the handler’s view.</p></div></li>
+      <li class="k4"><span class="n">4</span><div><h3>CoEgoQA</h3><p>High level: 2,041 questions on the past, present and future. Some, like this one, need the handler’s view.</p></div></li>
+    </ol>
+    <details class="more">
+      <summary>Read the abstract</summary>
+      <div class="abstract prose">
+        <p>Robotic guide dogs should safeguard their handlers through shared environmental awareness, yet existing navigation and reasoning methods rely solely on robot observations and neglect the handler. To bridge this gap, we consider compensating for the robot’s limited perspective by using a chest-mounted smartphone, a sensor-rich device that most people already own, to capture the handler’s egocentric view. We introduce CoEgoGuide, to our knowledge the first real-world dataset dedicated to supporting handler safety in robotic guide dog navigation. To collect this data, we built a recording system that pairs a quadruped robot with the chest-mounted smartphone. Sighted participants emulate a blind handler’s walking configuration and steer the robot with a handle-mounted joystick.</p>
+        <p>The dataset comprises 178 trajectories covering 9.79 hours and 20.7 km across three European cities, with synchronized multimodal recordings and camera trajectories aligned in a shared metric frame. We establish two complementary offline benchmarks, CoEgoNav for low-level point navigation and CoEgoQA for high-level reasoning with 2,041 multiple-choice questions across ten tasks spanning past, present, and future. Extensive experiments with two point-navigation models and seven proprietary and open-weight MLLMs show that adding the human view reduces average displacement error by up to 12.9% relative to robot-only post-training and improves mean QA accuracy by 7.3 to 13.6 percentage points across all MLLMs. Evaluation on an external urban navigation dataset further demonstrates cross-dataset transfer. Data and code will be released upon acceptance.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ PLATFORM -->
+<section class="band" id="platform">
+  <div class="in">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Recording system</span>
+        <h2>A quadruped, a guide‑dog harness and a phone</h2>
+      </div>
+      <p>Select a point to see each sensor.</p>
+    </div>
+    <div class="plat">
+      <div class="devices" id="devices">
+        <div class="dev phone">
+          <p class="lbl">Human · chest-mounted phone</p>
+          <div class="pic">
+            <img src="static/img/phone.webp" width="507" height="380" alt="Smartphone in a chest harness" loading="lazy">
+            <button type="button" class="hot" data-part="phone" style="left:32.5%;top:45%" aria-label="iPhone 12 Pro"></button>
+            <button type="button" class="hot" data-part="mount" style="left:65%;top:78%" aria-label="Chest mount"></button>
+          </div>
+        </div>
+        <div class="dev go2">
+          <p class="lbl">Dog · quadruped robot</p>
+          <div class="pic">
+            <img src="static/img/dog.webp" width="534" height="712" alt="Unitree Go2 quadruped with a guide-dog harness, handle, sensors and antenna" loading="lazy">
+            <button type="button" class="hot" data-part="d435i" style="left:22.5%;top:59.7%" aria-label="RealSense D435i camera"></button>
+            <button type="button" class="hot" data-part="lidar" style="left:42.1%;top:52.2%" aria-label="Livox Mid-360 LiDAR"></button>
+            <button type="button" class="hot" data-part="joystick" style="left:57.3%;top:6.5%" aria-label="Handle joystick"></button>
+            <button type="button" class="hot" data-part="wlan" style="left:46.3%;top:37.6%" aria-label="Wi-Fi antenna"></button>
+            <button type="button" class="hot" data-part="rtk" style="left:69.7%;top:45.8%" aria-label="RTK GNSS receiver"></button>
+            <button type="button" class="hot" data-part="go2" style="left:78.7%;top:78.7%" aria-label="Unitree Go2"></button>
+          </div>
+        </div>
+      </div>
+      <div class="card part" id="part" aria-live="polite">
+        <div class="pimg" id="partImg"><img alt="" id="partPic"></div>
+        <span class="tag" id="partTag"></span>
+        <h3 id="partName"></h3>
+        <p id="partText"></p>
+        <ul id="partSpecs"></ul>
+        <div class="list" id="partList" aria-label="All components"></div>
+      </div>
+    </div>
+
+    <div class="steps mt">
+      <div class="step">
+        <div class="clip"><video src="static/video/walk.mp4" poster="static/video/walk.jpg" muted loop playsinline preload="none" data-auto aria-label="A participant walking with the robot through the harness and handle"></video><span class="cap">Walking as a team</span></div>
+        <span class="k">01 · HARNESS</span>
+        <p>Guide-dog harness and handle; the walker stays one step behind.</p>
+      </div>
+      <div class="step">
+        <div class="clip"><video src="static/video/control.mp4" poster="static/video/control.jpg" muted loop playsinline preload="none" data-auto aria-label="The walker steering the robot with the joystick on the handle"></video><span class="cap">Steering from the handle</span></div>
+        <span class="k">02 · CONTROL</span>
+        <p>A joystick on the handle steers the robot at 20 Hz.</p>
+      </div>
+      <div class="step">
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;height:100%">
+          <div><div class="big num">34<small>ms</small></div><p class="small muted" style="margin-top:6px">median Human–Dog frame offset</p></div>
+          <div><div class="big num" style="font-size:34px">58,853<small>/ 59,064</small></div><p class="small muted" style="margin-top:6px">pairs with a verified clock offset</p></div>
+        </div>
+        <span class="k">03 · SYNC</span>
+        <p>chrony and a 1 Hz heartbeat align the clocks.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ DATASET -->
+<section class="band" id="dataset">
+  <div class="in">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Dataset</span>
+        <h2>178 walks, seen from both heights</h2>
+      </div>
+      <p>Eight participants · sun, cloud and night. Select a scenario: about two minutes of one raw recording, in 3-D.</p>
+    </div>
+
+    <div class="scen">
+      <div class="scard" id="scenClip">
+        <div class="sgrid">
+          <div class="sviews">
+            <video id="scenVideo" muted loop playsinline preload="none" poster="static/video/scene_street.jpg" aria-label="Example recording: Human view above, Dog view below, synchronized with the 3-D view"></video>
+            <span class="vtag hum">Human view</span><span class="vtag dog">Dog view</span>
+          </div>
+          <div class="s3d" id="scen3d">
+            <p class="sload" id="scenLoad">Loading the 3-D view…</p>
+            <div class="skey"><span class="dog">Dog camera</span><span class="hum">Human camera</span><span class="dim">Drag to look around</span></div>
+          </div>
+        </div>
+        <div class="sbar">
+          <button type="button" id="scenPlay" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/><path class="i-play" d="M4 2.2v11.6L13.6 8z"/></svg></button>
+          <input type="range" id="scenSeek" min="0" max="1000" value="0" step="1" aria-label="Position in the recording">
+          <span class="stime num" id="scenTime">0:00 / 2:00</span>
+          <span class="scap" id="scenCap">Streets · 104 trajectories</span>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:22px">
+        <div>
+          <h4>Scene</h4>
+          <div class="hbars mt-s" style="margin-top:12px" id="hbScene"></div>
+        </div>
+        <div>
+          <h4>Condition</h4>
+          <div class="hbars" style="margin-top:12px" id="hbCond"></div>
+        </div>
+        <p class="small dim">Trajectories per scene and condition.</p>
+      </div>
+    </div>
+
+    <div class="io mt">
+      <div class="clip"><video src="static/video/multimodal.mp4" poster="static/video/multimodal.jpg" muted loop playsinline preload="none" data-auto aria-label="One moment shown as Human RGB, Dog RGB, depth and LiDAR"></video><span class="cap">One scene, multiple signals</span></div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <h3 style="font-size:26px">Every moment, in every modality</h3>
+        <div class="chips">
+          <span class="chip"><b class="hum">1920×1440</b>Human RGB</span>
+          <span class="chip"><b class="hum">320×240</b>Human depth</span>
+          <span class="chip"><b class="dog">640×480</b>Dog RGB-D</span>
+          <span class="chip"><b class="dog">360°</b>LiDAR</span>
+        </div>
+        <p class="small dim">Faces and licence plates blurred · no GPS positions released · ethics approved.</p>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="card">
+        <h3>Sessions</h3>
+        <div class="chips" style="margin-top:14px">
+          <span class="chip"><b>187 s</b>median duration (53–442 s)</span>
+          <span class="chip"><b>113 m</b>median route (15–286 m)</span>
+          <span class="chip"><b>0.62 m/s</b>mean speed, stops included</span>
+          <span class="chip"><b>59,064</b>Human–Dog pairs at 2 Hz</span>
+          <span class="chip"><b>8</b>participants</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What the team is doing</h3>
+        <div class="stack" id="actStack" role="img" aria-label="Walking forward 78.5%, standing 16.2%, turning 4.8%, rotating in place 0.5%"></div>
+        <div class="legend" id="actLegend"></div>
+      </div>
+    </div>
+    <details class="more">
+      <summary>Figures: scenarios and dataset statistics</summary>
+      <figure>
+        <div class="plate"><img src="static/img/scenarios.jpg" loading="lazy" alt="Representative scenarios with paired Human and Dog views."></div>
+        <figcaption>Representative scenarios, each with the paired Human and Dog views.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate"><img src="static/img/statistics.jpg" loading="lazy" alt="Dataset statistics: trajectory lengths, Human-camera positions relative to the Dog camera, CoEgoNav split and question prefixes."></div>
+        <figcaption>(a) Trajectory lengths and Human-camera positions relative to the Dog camera across all recordings. (b) CoEgoNav split statistics. (c) Diversity of question prefixes in CoEgoQA.</figcaption>
+      </figure>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ BENCHMARKS -->
+<section class="band" id="benchmarks">
+  <div class="in">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Benchmarks</span>
+        <h2>Does the handler’s view help?</h2>
+      </div>
+    </div>
+    <div class="bench-intro">
+      <a class="card" href="#nav">
+        <span class="kind">Low level · offline</span>
+        <h3>CoEgoNav</h3>
+        <p>Predict the robot’s next five waypoints toward a goal.</p>
+        <p class="small"><span class="hum">Human + Dog</span>: NoMaD ADE 0.441 → 0.384 m</p>
+      </a>
+      <a class="card" href="#qa">
+        <span class="kind">High level · offline</span>
+        <h3>CoEgoQA</h3>
+        <p>2,041 questions on the past, present and future.</p>
+        <p class="small"><span class="hum">Human + Dog</span>: +7.3 to +13.6 pts for all 7 MLLMs</p>
+      </a>
+    </div>
+
+    <!-- ---------------- CoEgoNav -->
+    <div class="mt" id="nav">
+      <div class="head">
+        <div>
+          <span class="eyebrow">CoEgoNav</span>
+          <h2>Goal-conditioned visual navigation</h2>
+        </div>
+        <p>Following CityWalker, a model sees the past five seconds and a point goal, and predicts where the robot goes over the next five seconds.</p>
+      </div>
+      <div class="io">
+        <div class="clip"><video src="static/video/navtask.mp4" poster="static/video/navtask.jpg" muted loop playsinline preload="none" data-auto aria-label="Animation of the navigation task: past observations, point goal and predicted waypoints"></video><span class="cap">The task</span></div>
+        <dl>
+          <dt>Input</dt><dd>Past RGB at 1 Hz from the <span class="dog">Dog</span> view, plus the <span class="hum">Human</span> view in the dual-view setting; past robot positions; a point goal</dd>
+          <dt>Output</dt><dd>Five future 2-D waypoints, one per second</dd>
+          <dt>Models</dt><dd>CityWalker and NoMaD: zero-shot, Dog-only post-training, and two Human + Dog fusions (concat + linear, gated)</dd>
+          <dt>Split</dt><dd>Train 142 trajectories (7.29 h) in one city; test 36 trajectories (2.50 h) in the other two; 5,623 test clips</dd>
+          <dt>Metrics</dt><dd>ADE / FDE (m), MAOE / AOE(5) (°) bearing errors, and arrival accuracy</dd>
+        </dl>
+      </div>
+
+      <div class="head mt">
+        <div><h3 style="font-size:24px">Results</h3><p>Table 1 · mean ± sd over five seeds</p></div>
+        <div class="pills" id="navMetric" role="group" aria-label="Metric">
+          <button type="button" aria-pressed="true" data-m="ade">ADE</button>
+          <button type="button" aria-pressed="false" data-m="fde">FDE</button>
+          <button type="button" aria-pressed="false" data-m="maoe">MAOE</button>
+          <button type="button" aria-pressed="false" data-m="aoe">AOE(5)</button>
+          <button type="button" aria-pressed="false" data-m="arr">Arrival</button>
+        </div>
+      </div>
+      <div class="panes">
+        <div class="card"><h3>NoMaD</h3><div class="chart-wrap" id="navNomad"></div></div>
+        <div class="card"><h3>CityWalker</h3><div class="chart-wrap" id="navCw"></div></div>
+      </div>
+      <div class="legend" style="margin-top:14px">
+        <span><i></i>Dog only, zero-shot</span><span><i class="dog"></i>Dog only, post-trained</span><span><i class="hum"></i>Human + Dog, concat + linear</span><span><i class="hum2"></i>Human + Dog, gated</span>
+      </div>
+
+    </div>
+
+    <!-- ---------------- CoEgoQA -->
+    <div class="mt" id="qa">
+      <div class="head">
+        <div>
+          <span class="eyebrow">CoEgoQA</span>
+          <h2>Reasoning about the past, the present and the future</h2>
+        </div>
+        <p>Past tasks see up to 60 s of history; future tasks see only the current pair. Pick a task to see a real question.</p>
+      </div>
+
+      <div class="card qa-ex">
+        <div class="qa-time" id="qaTime">
+          <div><span class="fam" data-fam="past">Past <small>773 questions</small></span><div class="pills" role="group" aria-label="Past tasks">
+            <button type="button" data-q="M1">M1</button><button type="button" data-q="M2">M2</button><button type="button" data-q="M3">M3</button><button type="button" data-q="M4">M4</button></div></div>
+          <div><span class="fam" data-fam="present">Present <small>654 questions</small></span><div class="pills" role="group" aria-label="Present tasks">
+            <button type="button" data-q="S1">S1</button><button type="button" data-q="S2">S2</button><button type="button" data-q="C1">C1</button></div></div>
+          <div><span class="fam future" data-fam="future">Future <small>614 questions</small></span><div class="pills" role="group" aria-label="Future tasks">
+            <button type="button" data-q="F1">F1</button><button type="button" data-q="F2">F2</button><button type="button" data-q="F3">F3</button></div></div>
+        </div>
+        <div class="qa-tiles" id="qaTiles"></div>
+        <div class="qa-q" id="qaQ" aria-live="polite">
+          <div class="meta"><span id="qaName"></span><span id="qaInfo"></span></div>
+          <p class="q" id="qaText"></p>
+          <ol id="qaOpts"></ol>
+        </div>
+      </div>
+
+      <div class="head mt">
+        <div><h3 style="font-size:24px">Results</h3><p>Table 2 · seven MLLMs, zero-shot</p></div>
+      </div>
+      <div class="qa-res">
+        <div class="card"><div class="chart-wrap" id="qaChart"></div>
+          <div class="legend"><span><i class="ring"></i>Text only</span><span><i class="dog"></i>Dog only</span><span><i class="hum"></i>Human + Dog</span><span><i class="dash"></i>Human</span></div>
+        </div>
+        <div class="pills vert" id="qaMetric" role="group" aria-label="Task"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ LIMITS + CITE -->
+<section class="band" id="cite">
+  <div class="in">
+    <span class="eyebrow">Cite</span>
+    <h2 style="margin:12px 0 22px">BibTeX</h2>
+    <div class="bib wide">
+      <pre id="bibtex">@misc{liu2026coegoguide,
+  title     = {CoEgoGuide: Learning Handler-Aware Navigation for Robot Guide Dogs from Paired Robot and Human Egocentric Views},
+  author    = {Liu, Ruiping and Zhan, Wenjun and Li, Moyang and Lee, Peter Seungjune and Gramlich, Silas and Yin, Qian and
+               Quan, Shaofang and Li, Shiyao and Zheng, Junwei and Chen, Jieneng and Peng, Kunyu and Mombaur, Katja and
+               Barath, Daniel and Stiefelhagen, Rainer},
+  year      = {2026},
+  url       = {https://ruipingl.github.io/CoEgoGuide/}
+}
+
+@inproceedings{liu2026coego,
+  title     = {Not an Obstacle for Dog, but a Hazard for Human: A Co-Ego Navigation System for Guide Dog Robots},
+  author    = {Liu, Ruiping and Zhang, Jingqi and Zheng, Junwei and Chen, Yufan and Lee, Peter Seungjune and Wen, Di and
+               Peng, Kunyu and Zhang, Jiaming and Yang, Kailun and Mombaur, Katja and Stiefelhagen, Rainer},
+  booktitle = {IEEE International Conference on Systems, Man, and Cybernetics (SMC)},
+  year      = {2026},
+  note      = {arXiv:2603.20121}
+}</pre>
+      <button type="button" class="btn" id="copyBib"><svg class="ln" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy BibTeX</span></button>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>
