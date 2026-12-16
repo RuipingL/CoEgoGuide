@@ -47,9 +47,6 @@ img,video{max-width:100%;display:block}
 .tag3d{position:absolute;top:0;left:0;pointer-events:none;font:600 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:rgba(6,9,14,.72);border:1px solid currentColor;white-space:nowrap;transform:translate(-50%,-140%);transition:opacity .3s}
 .tag3d.dog{color:var(--dog)} .tag3d.hum{color:var(--hum)}
 .loading{position:absolute;right:var(--gr);top:50%;transform:translateY(-50%);color:var(--dim);font-size:13.5px}
-.hero-nav{position:absolute;left:var(--gl);right:var(--gr);top:calc(16px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:3}
-.brand{font:600 16px/1 var(--f-display);letter-spacing:-.01em;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(95,216,204,.16)}
 .hero-text{position:absolute;left:var(--gl);bottom:clamp(28px,5.5vh,60px);width:min(780px,56vw);display:flex;flex-direction:column;gap:18px;z-index:2}
 .hero-text .sub{font:500 clamp(18px,1.75vw,23px)/1.35 var(--f-display);color:#d5dce6;max-width:30em;letter-spacing:-.005em}
 .hero-text .sub em{font-style:normal;color:var(--ink)}
